@@ -126,8 +126,8 @@ img, video { display: block; max-width: 100%; height: auto; }
 }
 
 .logo {
-  width: 176px;
-  height: 176px;
+  width: 264px;
+  height: 264px;
   margin: 0 auto 18px;
   border-radius: 50%;
   box-shadow: 0 8px 30px #0008;
@@ -1082,7 +1082,7 @@ body.modal-open { overflow: hidden; }
   body { font-size: 16px; }
   .content { width: calc(100% - 36px); }
   .project-header { padding: 40px 0 38px; }
-  .logo { width: 136px; height: 136px; }
+  .logo { width: 200px; height: 200px; }
   #project-title .name { font-size: 38px; }
   #project-title .subtitle { font-size: 20px; }
   .authors { font-size: 17px; }
