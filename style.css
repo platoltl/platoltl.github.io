@@ -479,6 +479,7 @@ h3 { color: var(--ink); }
 .p { font-weight: 600; }
 .ltl b, .ltl-inline b, .stage + b, figcaption b { font-weight: 700; }
 sub { font-size: 0.7em; }
+sub, sup { line-height: 0; }
 
 .sw {
   display: inline-block;

@@ -15,7 +15,7 @@
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
     <link rel="preload" href="assets/fonts/noto-sans-regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/noto-sans-bold.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="style.css?v=34" />
+    <link rel="stylesheet" href="style.css?v=35" />
     <script src="script.js?v=13" defer></script>
   </head>
   <body>
@@ -86,7 +86,7 @@
           <div class="section-divider" aria-hidden="true"><span></span></div>
           <h2 id="overview-title">Overview</h2>
           <div class="narrow">
-            <p class="justify">LTL specifications are built from <em>atomic propositions</em>: Boolean statements about the world, such as “the gripper holds the red cube”. In robotics these are naturally <em>parameterized</em>, as instances of a few <em>predicates</em> such as holding a cube of colour c or being at position <b>x</b>. Existing LTL-guided RL methods must either discretize these parameters, which scales poorly, or append them to the observation, which makes goals hard to relate to states. Their sparse rewards also give no hint of where the next subgoal lies. PlatoLTL (<strong>P</strong>arameterized <strong>l</strong>ogic <strong>a</strong>rchitecture for <strong>t</strong>emporal <strong>o</strong>bjectives in <strong>LTL</strong>) plugs into many such methods, which we call <em>backbones</em>, and addresses both problems with two components.</p>
+            <p class="justify">LTL specifications are built from <em>atomic propositions</em>: Boolean statements about the world, such as “the gripper holds the red cube”. In robotics these are naturally <em>parameterized</em>, as instances of a few <em>predicates</em> such as holding a cube of colour c or being at position <b>x</b>. Existing multi-task LTL-guided RL methods must either discretize these parameters, which scales poorly, or append them to the observation, which makes goals hard to relate to states. Their sparse rewards also give no hint of where the next subgoal lies. PlatoLTL (<strong>P</strong>arameterized <strong>l</strong>ogic <strong>a</strong>rchitecture for <strong>t</strong>emporal <strong>o</strong>bjectives in <strong>LTL</strong>) plugs into many such methods, which we call <em>backbones</em>, and addresses both problems with two components.</p>
           </div>
         </div>
       </section>
@@ -153,7 +153,7 @@
           <div class="method-block">
             <h3><span class="step">2</span><span>Plato potential-based reward shaping (P<sup>2</sup>BRS)</span></h3>
             <div class="narrow">
-              <p class="justify">Each predicate gets a <em>robustness metric</em> ρ: a coarse measure of how close the agent is to satisfying it, such as gripper-to-cube distance. Each metric is bounded to [−1, 1], with a scale calibrated online so that guidance is broad far from satisfaction and sharp close to it.</p>
+              <p class="justify">Each predicate gets a <em>robustness metric</em> ρ: a coarse measure of how close the agent is to satisfying it, such as gripper-to-cube distance. Each metric is bounded to [−1, 1], with a scale calibrated online so that guidance starts broad and sharpens as the agent gets closer.</p>
             </div>
             <div class="predicate-row fields-row">
               <figure>
@@ -236,7 +236,7 @@
             <article class="env-card">
               <img src="assets/images/env_go1.webp" width="1200" height="980" loading="lazy" alt="Go1RGBZoneEnv: a Unitree Go1 in an arena of coloured zones." />
               <h3>Go1RGBZoneEnv</h3>
-              <p>A Unitree Go1 steers a pre-trained locomotion controller between coloured zones, sensed by colour LiDAR.</p>
+              <p>A Unitree Go1 navigates between coloured zones, sensed by colour LiDAR, through a pre-trained locomotion controller.</p>
               <p class="preds"><span class="preds-label">Predicates</span><span class="ltl-inline"><span class="p">at</span>(r, g, b)</span></p>
             </article>
             <article class="env-card">
@@ -274,7 +274,7 @@
           <div class="stats" role="list">
             <div class="stat" role="listitem"><span class="value">75.7–97.1%</span><span class="label">success in FrankaCubesEnv with P<sup>2</sup>BRS, near zero without it</span></div>
             <div class="stat" role="listitem"><span class="value">84.4–96.2%</span><span class="label">success in X2DronesEnv with P<sup>2</sup>BRS, far from converged without it</span></div>
-            <div class="stat" role="listitem"><span class="value">94.9–99.7%</span><span class="label">success in Go1RGBZoneEnv with Plato embeddings, ahead of every baseline</span></div>
+            <div class="stat" role="listitem"><span class="value">94.9–99.7%</span><span class="label">success in Go1RGBZoneEnv with Plato embeddings, learned faster than any baseline</span></div>
           </div>
           <figure class="wide-figure">
             <button type="button" class="figure-button figure-card" data-figure="assets/figures/main_curves.svg" data-title="Evaluation curves during training" aria-label="Enlarge the evaluation curves">
