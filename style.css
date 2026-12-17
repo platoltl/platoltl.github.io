@@ -1061,6 +1061,9 @@ body.modal-open { overflow: hidden; }
   .ldba svg { max-width: none; margin: 0; }
   .method-block h3 { font-size: 20px; }
   .justify, .wide-figure figcaption { text-align: left; }
+  .ltl .horizon { float: none; display: block; width: fit-content; margin: 0 0 6px auto; }
+  .copy-button { position: static; display: flex; width: fit-content; margin: 10px 10px 0 auto; }
+  .citation-panel pre { padding-top: 8px; }
   .figure-button::after {
     content: "Tap to enlarge";
     display: block;
