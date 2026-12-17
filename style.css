@@ -760,6 +760,18 @@ figcaption { font-size: 15.5px; color: var(--muted); line-height: 1.55; }
   align-items: start;
 }
 .rollout-grid.single { max-width: 960px; }
+.same-policy {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: -12px 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.same-policy::before, .same-policy::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
 .rollout-grid.single .rollout { grid-template-columns: minmax(0, 1fr); gap: 0; }
 .rollout .video-frame {
   position: relative;
