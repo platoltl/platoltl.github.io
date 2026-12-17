@@ -64,7 +64,7 @@
               <p class="instruction teaser-instruction">“Cycle indefinitely between positions 2 and 3 while holding the yellow cube, but go to positions 0 or 1 before picking it up, and never take the yellow cube to positions 0 or 1.”</p>
               <p class="ltl"><span class="t">G</span><span class="t">F</span>(<span class="p">has</span>(<i class="sw" style="--c:#f3d23a"></i>) ∧ <span class="p">pos</span>(<b>x</b><sub>2</sub>)) ∧ <span class="t">G</span><span class="t">F</span>(<span class="p">has</span>(<i class="sw" style="--c:#f3d23a"></i>) ∧ <span class="p">pos</span>(<b>x</b><sub>3</sub>)) ∧ (¬<span class="p">has</span>(<i class="sw" style="--c:#f3d23a"></i>) <span class="t">U</span> (<span class="p">pos</span>(<b>x</b><sub>0</sub>) ∨ <span class="p">pos</span>(<b>x</b><sub>1</sub>))) ∧ <span class="t">G</span>¬(<span class="p">has</span>(<i class="sw" style="--c:#f3d23a"></i>) ∧ (<span class="p">pos</span>(<b>x</b><sub>0</sub>) ∨ <span class="p">pos</span>(<b>x</b><sub>1</sub>)))</p>
               <div class="track" data-track="franka_custom"></div>
-              <p class="note">A single PlatoLTL policy in FrankaCubesEnv, shown in real time, on a specification it never saw during training. The specification is converted into a limit-deterministic Büchi automaton (LDBA), from which depth-first search extracts reach-avoid sequences of subgoals; the policy is conditioned on the sequence for the current automaton state. In the video, green marks the current reach target and red the current avoid target.</p>
+              <p class="note">One PlatoLTL policy, in real time, on a specification it never saw in training. The specification is compiled into an automaton (LDBA), and the policy follows a reach-avoid sequence of subgoals extracted from it. Green marks the current reach target, red the current avoid target.</p>
             </figcaption>
           </figure>
         </div>
@@ -83,7 +83,7 @@
           <div class="section-divider" aria-hidden="true"><span></span></div>
           <h2 id="overview-title">Overview</h2>
           <div class="narrow">
-            <p class="justify">LTL tasks are built from atomic propositions. In robotics these are naturally <em>parameterized</em>: an arm may need to pick up a cube of a given colour, move it to position <b>x</b>, or rotate its gripper to orientation θ. Existing LTL-guided multi-task methods, which we call <em>backbones</em>, must either discretize the parameter space, which scales poorly with resolution and dimension, or append parameters to the observation, which forces the policy to learn complex associations between goal and state. Their sparse rewards also give no indication of where the next subgoal lies. PlatoLTL (<strong>P</strong>arameterized <strong>l</strong>ogic <strong>a</strong>rchitecture for <strong>t</strong>emporal <strong>o</strong>bjectives in <strong>LTL</strong>) is a backbone-agnostic framework that addresses both challenges with two complementary components.</p>
+            <p class="justify">LTL specifications are built from <em>atomic propositions</em>: Boolean statements about the world, such as “the gripper holds the red cube”. In robotics these are naturally <em>parameterized</em>, as instances of a few <em>predicates</em> such as holding a cube of colour c or being at position <b>x</b>. Existing LTL-guided RL methods must either discretize these parameters, which scales poorly, or append them to the observation, which makes goals hard to relate to states. Their sparse rewards also give no hint of where the next subgoal lies. PlatoLTL (<strong>P</strong>arameterized <strong>l</strong>ogic <strong>a</strong>rchitecture for <strong>t</strong>emporal <strong>o</strong>bjectives in <strong>LTL</strong>) plugs into many such methods, which we call <em>backbones</em>, and addresses both problems with two components.</p>
           </div>
         </div>
       </section>
@@ -96,7 +96,7 @@
           <div class="method-block">
             <h3><span class="step">1</span><span>Plato embedding module</span></h3>
             <div class="narrow">
-              <p class="justify">Every proposition is modelled as an instance <span class="ltl-inline"><span class="p">f</span>(<b>x</b><sub>f</sub>)</span> of an atomic predicate <span class="ltl-inline"><span class="p">f</span></span> with fixed parameters. Instead of learning one embedding per proposition, the Plato embedding module learns a small MLP for each predicate that maps its parameters to an embedding. This injects the parameters directly into the goal representation, so the policy learns a low-dimensional geometry for each predicate and generalizes across parameter values. The added parameter cost grows linearly and mildly in the number of predicates.</p>
+              <p class="justify">Instead of one embedding per proposition, the module learns a small MLP per predicate <span class="ltl-inline"><span class="p">f</span></span> that maps its parameters <b>x</b><sub>f</sub> to an embedding. The policy learns a low-dimensional geometry for each predicate and generalizes across parameter values.</p>
             </div>
             <div class="predicate-row">
               <figure>
@@ -113,7 +113,7 @@
               </figure>
             </div>
             <div class="narrow">
-              <p class="justify"><strong>Learned embedding geometry.</strong> We sample 1024 instances of each FrankaCubesEnv predicate and run a principal component analysis on their learned embeddings, colouring each instance by its normalized parameters as an RGB value. Plato + P<sup>2</sup>BRS learns a smooth, low-dimensional shape for each predicate, cleanly separated from the others. Discretize, which learns one embedding per bin, gives overlapping, non-smooth distributions that span the 32-dimensional embedding space.</p>
+              <p class="justify"><strong>Learned embedding geometry.</strong> PCA of FrankaCubesEnv predicate embeddings, coloured by their parameters. Plato + P<sup>2</sup>BRS learns a smooth, low-dimensional shape per predicate, well separated from the others. Discretize, with one embedding per bin, gives overlapping clouds that fill the embedding space.</p>
             </div>
             <div class="pca-row">
               <figure>
@@ -131,7 +131,7 @@
             </div>
             <details class="more-figures narrow">
               <summary>Per-predicate PCAs and explained variance</summary>
-              <p class="justify">The participation ratio (PR) measures the effective dimensionality of each predicate's embeddings. Plato + P<sup>2</sup>BRS gives PRs of 2.6 for <span class="ltl-inline"><span class="p">pos</span></span> and 2.5 for <span class="ltl-inline"><span class="p">has</span></span>, roughly 3D shapes matching their three input parameters, and 4.8 for <span class="ltl-inline"><span class="p">rot</span></span>. Discretize gives 29.1–30.1 for every predicate.</p>
+              <p class="justify">The participation ratio (PR) measures effective dimensionality.</p>
               <figure class="labelled-above">
                 <figcaption class="method-label above">Discretize</figcaption>
                 <button type="button" class="figure-button figure-card" data-figure="assets/figures/pca_pred_discretize.webp" data-title="Per-predicate PCAs: Discretize" aria-label="Enlarge the per-predicate PCAs for Discretize">
@@ -150,7 +150,7 @@
           <div class="method-block">
             <h3><span class="step">2</span><span>Plato potential-based reward shaping (P<sup>2</sup>BRS)</span></h3>
             <div class="narrow">
-              <p class="justify">Each predicate is given a <em>robustness metric</em>: a coarse prior on how close the agent is to satisfying it, such as the distance from the gripper to a cube. Only its sign must agree with the predicate's truth value, so the metric need not be accurate. Each metric is bounded to [−1, 1] by ρ = g / (κg̃ + |g|), where the scale κg̃ is calibrated online as training progresses: broad guidance while the agent is far from satisfaction, sharper guidance as it gets closer.</p>
+              <p class="justify">Each predicate gets a <em>robustness metric</em> ρ: a coarse measure of how close the agent is to satisfying it, such as gripper-to-cube distance. Each metric is bounded to [−1, 1], with a scale calibrated online so that guidance is broad far from satisfaction and sharp close to it.</p>
             </div>
             <div class="predicate-row fields-row">
               <figure>
@@ -166,9 +166,9 @@
                 <figcaption><span class="ltl-inline">ρ<sub><span class="p">rot</span></sub>(θ<sub>0</sub>)</span><br /><span class="muted">geodesic angle to the target orientation</span></figcaption>
               </figure>
             </div>
-            <p class="row-note narrow">Bounded robustness metrics for the three FrankaCubesEnv predicates, with iso-lines every 0.1. Deeper green is closer to satisfaction.</p>
+            <p class="row-note narrow">Robustness for each FrankaCubesEnv predicate; deeper green is closer to satisfaction.</p>
             <div class="narrow">
-              <p class="justify">The metrics are composed into a robustness for the Boolean formula of each subgoal. Along a reach-avoid sequence extracted from the automaton, the potential rises towards the current reach formula and falls towards the current avoid formula. Because the shaping is potential-based and bounded, it guides exploration without changing the optimal policy.</p>
+              <p class="justify">Metrics compose into a robustness for each subgoal's Boolean formula. Along a reach-avoid sequence, the potential rises towards the reach formula and falls towards the avoid formula. Being potential-based and bounded, the shaping guides exploration without changing the optimal policy.</p>
             </div>
 
             <div class="stepper" id="sequence-stepper">
@@ -199,12 +199,12 @@
                     <span class="ra"><span class="avoid">Avoid</span> <span class="ltl-inline"><span class="p">pos</span>(<b>x</b><sub>2</sub>) ∨ <span class="p">pos</span>(<b>x</b><sub>3</sub>)</span></span>
                   </button></li>
                 </ol>
-                <p class="stepper-note">Green contours rise towards the reach formula; red contours mark the avoid formula. The orange arc is the policy's path through the subgoal.</p>
+                <p class="stepper-note">Green contours rise towards the reach formula, red contours mark the avoid formula, and the orange arc is the policy's path.</p>
               </div>
             </div>
 
             <div class="narrow">
-              <p class="justify"><strong>Persistence gating.</strong> Taking the minimum over a conjunction's literals ignores orderings imposed by the dynamics: for <span class="ltl-inline"><span class="p">has</span>(<i class="sw" style="--c:#d63a2f"></i>) ∧ <span class="p">pos</span>(<b>x</b><sub>0</sub>)</span> it would guide the gripper to a point between the cube and the target, leaving the grasp to chance. Predicates whose satisfaction carries over while the agent works on the rest, such as holding a cube, are annotated as <em>persistent</em>. A gated clause is a two-stage subgoal: first satisfy the persistent literals, then the rest while maintaining them.</p>
+              <p class="justify"><strong>Persistence gating.</strong> A plain minimum over <span class="ltl-inline"><span class="p">has</span>(<i class="sw" style="--c:#d63a2f"></i>) ∧ <span class="p">pos</span>(<b>x</b><sub>0</sub>)</span> would steer the gripper to a point between the cube and the target, leaving the grasp to chance. Predicates that stay true while the agent works on the rest, such as holding a cube, are marked <em>persistent</em>. A clause containing them becomes two stages: satisfy the persistent literals first, then the rest while keeping them.</p>
             </div>
             <div class="gating-row">
               <figure>
@@ -228,36 +228,36 @@
         <div class="content">
           <div class="section-divider" aria-hidden="true"><span></span></div>
           <h2 id="environments-title">Environments</h2>
-          <p class="lead narrow">We introduce a suite of high-dimensional, predicate-based robotics environments that support complex specifications, from quadruped and two-drone navigation to manipulation.</p>
+          <p class="lead narrow">We introduce high-dimensional, predicate-based environments, from quadruped and two-drone navigation to manipulation.</p>
           <div class="env-grid">
             <article class="env-card">
               <img src="assets/images/env_go1.webp" width="1200" height="980" loading="lazy" alt="Go1RGBZoneEnv: a Unitree Go1 in an arena of coloured zones." />
               <h3>Go1RGBZoneEnv</h3>
-              <p>A Unitree Go1 quadruped navigates between coloured zones, sensed through a colour LiDAR, by commanding a pre-trained locomotion controller.</p>
+              <p>A Unitree Go1 steers a pre-trained locomotion controller between coloured zones, sensed by colour LiDAR.</p>
               <p class="preds"><span class="preds-label">Predicates</span><span class="ltl-inline"><span class="p">at</span>(r, g, b)</span></p>
             </article>
             <article class="env-card">
               <img src="assets/images/env_ant.webp" width="1200" height="715" loading="lazy" alt="XYAntMazeEnv: a quadruped ant in a large maze." />
               <h3>XYAntMazeEnv</h3>
-              <p>A MuJoCo Ant navigates between coordinates in a large maze with non-convex obstacles such as U-turns.</p>
+              <p>A MuJoCo Ant reaches coordinates in a large maze with U-turns and other non-convex obstacles.</p>
               <p class="preds"><span class="preds-label">Predicates</span><span class="ltl-inline"><span class="p">xy</span>(x, y)</span></p>
             </article>
             <article class="env-card">
               <img src="assets/images/env_x2.webp" width="1200" height="1191" loading="lazy" alt="X2DronesEnv: two drones and several target spheres in a 3D volume." />
               <h3>X2DronesEnv</h3>
-              <p>Two Skydio X2 quadcopters visit positions in 3D space, including simultaneous targets such as <span class="ltl-inline"><span class="p">pos</span>(<b>x</b><sub>i</sub>) ∧ <span class="p">pos</span>(<b>x</b><sub>j</sub>)</span>.</p>
+              <p>Two Skydio X2 drones visit 3D positions, sometimes at once, as in <span class="ltl-inline"><span class="p">pos</span>(<b>x</b><sub>i</sub>) ∧ <span class="p">pos</span>(<b>x</b><sub>j</sub>)</span>.</p>
               <p class="preds"><span class="preds-label">Predicates</span><span class="ltl-inline"><span class="p">pos</span>(x, y, z)</span></p>
             </article>
             <article class="env-card">
               <img src="assets/images/env_franka.webp" width="1200" height="1198" loading="lazy" alt="FrankaCubesEnv: a Franka Panda arm above three coloured cubes, with position and orientation targets." />
               <h3>FrankaCubesEnv</h3>
-              <p>A Franka Panda arm picks and places coloured cubes, with conjunctions such as <span class="ltl-inline"><span class="p">has</span><sub>i</sub> ∧ <span class="p">pos</span><sub>j</sub> ∧ <span class="p">rot</span><sub>k</sub></span>.</p>
+              <p>A Franka Panda picks and places coloured cubes under conjunctions such as <span class="ltl-inline"><span class="p">has</span><sub>i</sub> ∧ <span class="p">pos</span><sub>j</sub> ∧ <span class="p">rot</span><sub>k</sub></span>.</p>
               <p class="preds"><span class="preds-label">Predicates</span><span class="ltl-inline"><span class="p">has</span>(r, g, b)</span> · <span class="ltl-inline"><span class="p">pos</span>(x, y, z)</span> · <span class="ltl-inline"><span class="p">rot</span>(φ, θ, ζ)</span></p>
             </article>
             <article class="env-card">
               <img src="assets/images/env_fallout.webp" width="932" height="932" loading="lazy" alt="FalloutWorld: a grid with a red radiation field and three numbered locations." />
               <h3>FalloutWorld</h3>
-              <p>A grid agent travels between cells within a dense radiation field, avoiding or seeking radiation above a threshold.</p>
+              <p>A grid agent moves through a dense radiation field, avoiding or seeking radiation above a threshold.</p>
               <p class="preds"><span class="preds-label">Predicates</span><span class="ltl-inline"><span class="p">loc</span>(x, y)</span> · <span class="ltl-inline"><span class="p">rad</span>(η)</span></p>
             </article>
           </div>
@@ -269,18 +269,18 @@
           <div class="section-divider" aria-hidden="true"><span></span></div>
           <h2 id="results-title">Results</h2>
           <div class="stats" role="list">
-            <div class="stat" role="listitem"><span class="value">75.7–97.1%</span><span class="label">success in FrankaCubesEnv with P<sup>2</sup>BRS, up from near zero without it</span></div>
-            <div class="stat" role="listitem"><span class="value">84.4–96.2%</span><span class="label">success in X2DronesEnv with P<sup>2</sup>BRS, while unguided Plato is still far from convergence</span></div>
+            <div class="stat" role="listitem"><span class="value">75.7–97.1%</span><span class="label">success in FrankaCubesEnv with P<sup>2</sup>BRS, near zero without it</span></div>
+            <div class="stat" role="listitem"><span class="value">84.4–96.2%</span><span class="label">success in X2DronesEnv with P<sup>2</sup>BRS, far from converged without it</span></div>
             <div class="stat" role="listitem"><span class="value">94.9–99.7%</span><span class="label">success in Go1RGBZoneEnv with Plato embeddings, ahead of every baseline</span></div>
           </div>
           <figure class="wide-figure">
             <button type="button" class="figure-button figure-card" data-figure="assets/figures/main_curves.svg" data-title="Evaluation curves during training" aria-label="Enlarge the evaluation curves">
               <img src="assets/figures/main_curves.svg" width="882" height="284" loading="lazy" alt="Success rate and average episode length against environment interactions for five environments. Plato and Plato with P2BRS lead in every environment; in FrankaCubesEnv only Plato with P2BRS learns, reaching about 0.9 success." />
             </button>
-            <figcaption>Evaluation curves during training for finite-horizon specifications, averaged over 10 seeds with 95% bootstrap confidence intervals. All methods use the StructLTL backbone. <em>Discretize</em> bins parameters into discrete propositions, <em>Concatenate</em> appends them to the observation, and <em>SIAMS</em> modulates the state embedding with them.</figcaption>
+            <figcaption>Evaluation on finite-horizon specifications during training: 10 seeds, 95% bootstrap CIs, StructLTL backbone throughout. <em>Discretize</em> bins parameters into propositions, <em>Concatenate</em> appends them to the observation, <em>SIAMS</em> modulates the state embedding with them.</figcaption>
           </figure>
           <div class="narrow">
-            <p class="justify">The Plato embedding module learns quickly where the baselines must associate goal and parameters through the state embedding, or learn hundreds to thousands of bins from scratch. P<sup>2</sup>BRS is essential where the learning signal is extremely sparse: in X2DronesEnv both drones must enter specific regions of a large 3D space at once, and in FrankaCubesEnv the arm must pick up the right cube and bring it to a specific position and orientation.</p>
+            <p class="justify">Plato embeddings learn fast where baselines must relate parameters to goals through the state embedding, or learn hundreds to thousands of bins from scratch. P<sup>2</sup>BRS is essential when the signal is very sparse: both X2 drones must enter small regions of a large 3D space at once, and the Franka arm must bring the right cube to a given position and orientation.</p>
           </div>
 
           <div class="split">
@@ -291,7 +291,7 @@
             </figure>
             <div>
               <h3>Navigating non-convex obstacles</h3>
-              <p class="justify">P<sup>2</sup>BRS also accelerates learning in XYAntMazeEnv, converging to 67.5–96.8% success against 20.5–94.2% for unshaped Plato. The policy shown here completes an 8-step sequential reach and negotiates the U-turn near its start, even though the only prior is Euclidean distance. Greedily reducing that distance would trap the agent in corners. P<sup>2</sup>BRS uses the prior only as a shaping potential, so its dead ends are never optimal, and the critic learns a correction where the prior misleads.</p>
+              <p class="justify">P<sup>2</sup>BRS also speeds up learning in XYAntMazeEnv: 67.5–96.8% success against 20.5–94.2% unshaped. This policy completes an 8-step sequence, U-turn included, though its only prior is Euclidean distance. Following that prior greedily would trap the agent in corners; as a shaping potential its dead ends are never optimal, and the critic learns to correct it.</p>
             </div>
           </div>
         </div>
@@ -301,8 +301,8 @@
         <div class="content">
           <div class="section-divider" aria-hidden="true"><span></span></div>
           <h2 id="rollouts-title">Rollouts</h2>
-          <p class="lead narrow">Single episodes of trained Plato + P<sup>2</sup>BRS policies with the StructLTL backbone. Green marks the current reach target, red the current avoid target, and grey an inactive target. Infinite-horizon tasks are cut at a fixed time.</p>
-          <p class="callout narrow"><strong>One policy per environment, zero-shot.</strong> Every clip in a tab comes from the same trained policy. During training it only sees randomly sampled reach-avoid sequences, never these LTL specifications, so each task below is new to it.</p>
+          <p class="lead narrow">Plato + P<sup>2</sup>BRS policies, StructLTL backbone. Green marks the current reach target, red the current avoid target, grey an inactive one. Infinite-horizon tasks are cut at a fixed time.</p>
+          <p class="callout narrow"><strong>One policy per environment, zero-shot.</strong> Training uses only randomly sampled reach-avoid sequences, so every specification below is new to the policy.</p>
 
           <div class="tabs" role="tablist" aria-label="Environment">
             <button type="button" role="tab" id="tab-go1" aria-controls="panel-go1" aria-selected="true">Go1RGBZoneEnv</button>
@@ -417,7 +417,7 @@
               </figure>
             </div>
           </div>
-          <p class="legend narrow"><span class="t">F</span> eventually · <span class="t">G</span> always · <span class="t">U</span> until · ¬ not · ∧ and · ∨ or. Subscripts index the predicate instances of a specification. Beside each clip, the reach-avoid sequence the policy is following, its current subgoal outlined, and the LDBA with its current state highlighted. On the LDBA, <span class="key" aria-hidden="true"></span>gold marks the transitions the sequence takes, <span class="key key-acc" aria-hidden="true"></span>green the accepting transitions, <span class="key key-both" aria-hidden="true"></span>alternating dashes a transition that is both, and a double circle a satisfied specification; self-loops and the rejecting sink are not drawn.</p>
+          <p class="legend narrow"><span class="t">F</span> eventually · <span class="t">G</span> always · <span class="t">U</span> until · ¬ not · ∧ and · ∨ or; subscripts index predicate instances. Beside each clip: the reach-avoid sequence being followed (current subgoal outlined) and the LDBA (current state highlighted), where <span class="key" aria-hidden="true"></span>gold marks the sequence's path, <span class="key key-acc" aria-hidden="true"></span>green accepting transitions, <span class="key key-both" aria-hidden="true"></span>alternating dashes both, and a double circle a satisfied specification. Self-loops and the rejecting sink are omitted.</p>
         </div>
       </section>
 
