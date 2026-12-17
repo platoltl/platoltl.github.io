@@ -276,7 +276,7 @@ function initTrack(el) {
           <div class="seq-wrap" aria-live="off"></div>
         </div>
         <div class="track-block">
-          <p class="track-title">LDBA${data.finite ? "" : ' <span class="acc-count" hidden></span>'}</p>
+          <p class="track-title">Automaton${data.finite ? "" : ' <span class="acc-count" hidden></span>'}</p>
           <div class="ldba">${data.svg}</div>
         </div>`;
       const svg = el.querySelector(".ldba svg");
