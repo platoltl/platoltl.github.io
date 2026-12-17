@@ -301,6 +301,21 @@ function initTrack(el) {
       };
       const seqWrap = el.querySelector(".seq-wrap");
       const box = el.querySelector(".ldba");
+      const showSeq = (q) => {
+        seqWrap.innerHTML = sequenceHtml(data.seqs[q], data.finite);
+        seqWrap.scrollLeft = 0;
+        seqWrap.classList.toggle("overflowing", seqWrap.scrollWidth > seqWrap.clientWidth + 1);
+      };
+      // The row is as tall as the tallest sequence of the clip, so it never changes height.
+      const fitHeight = () => {
+        let h = 0;
+        for (const q of data.seqs) {
+          seqWrap.innerHTML = sequenceHtml(q, data.finite);
+          h = Math.max(h, seqWrap.firstElementChild.getBoundingClientRect().height);
+        }
+        seqWrap.style.setProperty("--seq-h", `${Math.ceil(h)}px`);
+        if (last.seq !== null) showSeq(last.seq);
+      };
       const accCount = el.querySelector(".acc-count");
       const node = (s) => svg.querySelector(`#${id}-s${s}`);
       const edge = (a, b) => svg.querySelector(`#${id}-e${a}_${b}, #${id}-e${a}_${b}e`);
@@ -330,7 +345,7 @@ function initTrack(el) {
           }
         }
         if (seq !== last.seq) {
-          seqWrap.innerHTML = sequenceHtml(data.seqs[seq], data.finite);
+          showSeq(seq);
           showPath(data.seqs[seq].path);
           if (last.seq !== null && f > last.frame && f - last.frame <= 4) {
             seqWrap.querySelector(".tr-step.current, .tr-done")?.classList.add("pulse");
@@ -362,6 +377,16 @@ function initTrack(el) {
       }
       ["seeked", "timeupdate", "loadeddata"].forEach((ev) => video.addEventListener(ev, update));
       update();
+      // Refit when the panel's width changes, including when a hidden tab is first shown.
+      let width = 0;
+      new ResizeObserver(([entry]) => {
+        const w = Math.round(entry.contentRect.width);
+        if (w && w !== width) {
+          width = w;
+          fitHeight();
+        }
+      }).observe(seqWrap.parentElement);
+      document.fonts?.ready.then(() => width && fitHeight());
     })
     .catch(() => el.remove());
 }

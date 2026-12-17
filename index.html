@@ -15,8 +15,8 @@
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
     <link rel="preload" href="assets/fonts/noto-sans-regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/noto-sans-bold.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="style.css?v=17" />
-    <script src="script.js?v=11" defer></script>
+    <link rel="stylesheet" href="style.css?v=27" />
+    <script src="script.js?v=13" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -30,7 +30,7 @@
 
     <header class="project-header" id="top">
       <div class="content">
-        <img class="logo" src="assets/images/logo.webp" width="160" height="160" alt="PlatoLTL logo" />
+        <img class="logo" src="assets/images/logo.webp" width="176" height="176" alt="PlatoLTL logo" />
         <h1 id="project-title"><span class="name">PlatoLTL</span><span class="subtitle">Scaling LTL-Guided Multi-Task RL</span></h1>
         <p class="authors">
           <span><a href="https://jacquescloete.github.io/">Jacques Cloete</a><sup>1</sup></span>
@@ -64,7 +64,7 @@
               <p class="instruction teaser-instruction">“Cycle indefinitely between positions 2 and 3 while holding the yellow cube, but go to positions 0 or 1 before picking it up, and never take the yellow cube to positions 0 or 1.”</p>
               <p class="ltl"><span class="t">G</span><span class="t">F</span>(<span class="p">has</span>(<i class="sw" style="--c:#f3d23a"></i>) ∧ <span class="p">pos</span>(<b>x</b><sub>2</sub>)) ∧ <span class="t">G</span><span class="t">F</span>(<span class="p">has</span>(<i class="sw" style="--c:#f3d23a"></i>) ∧ <span class="p">pos</span>(<b>x</b><sub>3</sub>)) ∧ (¬<span class="p">has</span>(<i class="sw" style="--c:#f3d23a"></i>) <span class="t">U</span> (<span class="p">pos</span>(<b>x</b><sub>0</sub>) ∨ <span class="p">pos</span>(<b>x</b><sub>1</sub>))) ∧ <span class="t">G</span>¬(<span class="p">has</span>(<i class="sw" style="--c:#f3d23a"></i>) ∧ (<span class="p">pos</span>(<b>x</b><sub>0</sub>) ∨ <span class="p">pos</span>(<b>x</b><sub>1</sub>)))</p>
               <div class="track" data-track="franka_custom"></div>
-              <p class="note">A single PlatoLTL policy in FrankaCubesEnv, shown in real time. The specification is converted into a limit-deterministic Büchi automaton (LDBA), from which depth-first search extracts reach-avoid sequences of subgoals; the policy is conditioned on the sequence for the current automaton state. In the video, green marks the current reach target and red the current avoid target.</p>
+              <p class="note">A single PlatoLTL policy in FrankaCubesEnv, shown in real time, on a specification it never saw during training. The specification is converted into a limit-deterministic Büchi automaton (LDBA), from which depth-first search extracts reach-avoid sequences of subgoals; the policy is conditioned on the sequence for the current automaton state. In the video, green marks the current reach target and red the current avoid target.</p>
             </figcaption>
           </figure>
         </div>
@@ -100,15 +100,15 @@
             </div>
             <div class="predicate-row">
               <figure>
-                <img src="assets/figures/pred_has_red.webp" width="800" height="760" loading="lazy" alt="The Franka gripper holding a red cube." />
+                <img class="bleed" src="assets/figures/pred_has_red.webp" width="800" height="760" loading="lazy" alt="The Franka gripper holding a red cube." />
                 <figcaption><span class="ltl-inline"><span class="p">has</span>(<i class="sw" style="--c:#d63a2f"></i>)</span><br /><span class="muted">holding a cube of colour (r, g, b)</span></figcaption>
               </figure>
               <figure>
-                <img src="assets/figures/pred_pos_0.webp" width="800" height="760" loading="lazy" alt="A target sphere marking a grasp-centre position." />
+                <img class="bleed" src="assets/figures/pred_pos_0.webp" width="800" height="760" loading="lazy" alt="A target sphere marking a grasp-centre position." />
                 <figcaption><span class="ltl-inline"><span class="p">pos</span>(<b>x</b><sub>0</sub>)</span><br /><span class="muted">grasp centre at position (x, y, z)</span></figcaption>
               </figure>
               <figure>
-                <img src="assets/figures/pred_rot_0.webp" width="800" height="760" loading="lazy" alt="A target disc marking a gripper orientation." />
+                <img class="bleed" src="assets/figures/pred_rot_0.webp" width="800" height="760" loading="lazy" alt="A target disc marking a gripper orientation." />
                 <figcaption><span class="ltl-inline"><span class="p">rot</span>(θ<sub>0</sub>)</span><br /><span class="muted">gripper at orientation (φ, θ, ζ)</span></figcaption>
               </figure>
             </div>
@@ -132,17 +132,17 @@
             <details class="more-figures narrow">
               <summary>Per-predicate PCAs and explained variance</summary>
               <p class="justify">The participation ratio (PR) measures the effective dimensionality of each predicate's embeddings. Plato + P<sup>2</sup>BRS gives PRs of 2.6 for <span class="ltl-inline"><span class="p">pos</span></span> and 2.5 for <span class="ltl-inline"><span class="p">has</span></span>, roughly 3D shapes matching their three input parameters, and 4.8 for <span class="ltl-inline"><span class="p">rot</span></span>. Discretize gives 29.1–30.1 for every predicate.</p>
-              <figure>
+              <figure class="labelled-above">
+                <figcaption class="method-label above">Discretize</figcaption>
                 <button type="button" class="figure-button figure-card" data-figure="assets/figures/pca_pred_discretize.webp" data-title="Per-predicate PCAs: Discretize" aria-label="Enlarge the per-predicate PCAs for Discretize">
                   <img src="assets/figures/pca_pred_discretize.webp" width="3815" height="1046" loading="lazy" alt="Per-predicate PCAs for Discretize: each predicate fills a noisy ball; participation ratios 30.1, 29.1 and 30.1." />
                 </button>
-                <figcaption class="method-label">Discretize</figcaption>
               </figure>
-              <figure>
+              <figure class="labelled-above">
+                <figcaption class="method-label above">Plato + P<sup>2</sup>BRS</figcaption>
                 <button type="button" class="figure-button figure-card" data-figure="assets/figures/pca_pred_plato_p2brs.webp" data-title="Per-predicate PCAs: Plato + P<sup>2</sup>BRS" aria-label="Enlarge the per-predicate PCAs for Plato + P<sup>2</sup>BRS">
                   <img src="assets/figures/pca_pred_plato_p2brs.webp" width="3815" height="1046" loading="lazy" alt="Per-predicate PCAs for Plato with P2BRS: smooth low-dimensional shapes; participation ratios 2.6 for pos, 4.8 for rot and 2.5 for has." />
                 </button>
-                <figcaption class="method-label">Plato + P<sup>2</sup>BRS</figcaption>
               </figure>
             </details>
           </div>
@@ -154,15 +154,15 @@
             </div>
             <div class="predicate-row fields-row">
               <figure>
-                <img src="assets/figures/field_has.webp" width="1523" height="1467" loading="lazy" alt="Green shading on the table rising towards the red cube, with concentric iso-lines around it." />
+                <img class="bleed" src="assets/figures/field_has.webp" width="1523" height="1467" loading="lazy" alt="Green shading on the table rising towards the red cube, with concentric iso-lines around it." />
                 <figcaption><span class="ltl-inline">ρ<sub><span class="p">has</span></sub>(<i class="sw" style="--c:#d63a2f"></i>)</span><br /><span class="muted">distance from the grasp centre to the nearest red cube</span></figcaption>
               </figure>
               <figure>
-                <img src="assets/figures/field_pos.webp" width="1523" height="1467" loading="lazy" alt="Green shading on the table rising towards target sphere 0, with concentric iso-lines below it." />
+                <img class="bleed" src="assets/figures/field_pos.webp" width="1523" height="1467" loading="lazy" alt="Green shading on the table rising towards target sphere 0, with concentric iso-lines below it." />
                 <figcaption><span class="ltl-inline">ρ<sub><span class="p">pos</span></sub>(<b>x</b><sub>0</sub>)</span><br /><span class="muted">signed distance to the target sphere</span></figcaption>
               </figure>
               <figure>
-                <img src="assets/figures/field_rot.webp" width="800" height="760" loading="lazy" alt="Close-up of an orientation compass around the gripper, with iso-lines rising towards target orientation 0." />
+                <img class="bleed" src="assets/figures/field_rot.webp" width="800" height="760" loading="lazy" alt="Close-up of an orientation compass around the gripper, with iso-lines rising towards target orientation 0." />
                 <figcaption><span class="ltl-inline">ρ<sub><span class="p">rot</span></sub>(θ<sub>0</sub>)</span><br /><span class="muted">geodesic angle to the target orientation</span></figcaption>
               </figure>
             </div>
@@ -208,15 +208,15 @@
             </div>
             <div class="gating-row">
               <figure>
-                <img src="assets/figures/gated_pick.webp" width="1523" height="1600" loading="lazy" alt="Before the grasp, the potential is concentrated around the red cube." />
+                <img class="bleed" src="assets/figures/gated_pick.webp" width="1523" height="1600" loading="lazy" alt="Before the grasp, the potential is concentrated around the red cube." />
                 <figcaption><span class="stage">Stage 1</span> Guidance tracks only <span class="ltl-inline"><span class="p">has</span>(<i class="sw" style="--c:#d63a2f"></i>)</span>, drawing the gripper to the cube.</figcaption>
               </figure>
               <figure>
-                <img src="assets/figures/gated_grasped.webp" width="1523" height="1600" loading="lazy" alt="Once the cube is grasped, the whole floor turns green and the potential centres on position 0." />
+                <img class="bleed" src="assets/figures/gated_grasped.webp" width="1523" height="1600" loading="lazy" alt="Once the cube is grasped, the whole floor turns green and the potential centres on position 0." />
                 <figcaption><span class="stage">Stage 2</span> Once grasped, every state scores above stage 1, and guidance moves to <span class="ltl-inline"><span class="p">pos</span>(<b>x</b><sub>0</sub>)</span>.</figcaption>
               </figure>
               <figure>
-                <img src="assets/figures/gated_satisfied.webp" width="1523" height="1600" loading="lazy" alt="The arm holds the red cube at position 0." />
+                <img class="bleed" src="assets/figures/gated_satisfied.webp" width="1523" height="1600" loading="lazy" alt="The arm holds the red cube at position 0." />
                 <figcaption><span class="stage">Satisfied</span> The cube is carried to <b>x</b><sub>0</sub> and the clause holds.</figcaption>
               </figure>
             </div>
@@ -234,31 +234,31 @@
               <img src="assets/images/env_go1.webp" width="1200" height="980" loading="lazy" alt="Go1RGBZoneEnv: a Unitree Go1 in an arena of coloured zones." />
               <h3>Go1RGBZoneEnv</h3>
               <p>A Unitree Go1 quadruped navigates between coloured zones, sensed through a colour LiDAR, by commanding a pre-trained locomotion controller.</p>
-              <p class="preds"><span class="ltl-inline"><span class="p">at</span>(r, g, b)</span></p>
+              <p class="preds"><span class="preds-label">Predicates</span><span class="ltl-inline"><span class="p">at</span>(r, g, b)</span></p>
             </article>
             <article class="env-card">
               <img src="assets/images/env_ant.webp" width="1200" height="715" loading="lazy" alt="XYAntMazeEnv: a quadruped ant in a large maze." />
               <h3>XYAntMazeEnv</h3>
               <p>A MuJoCo Ant navigates between coordinates in a large maze with non-convex obstacles such as U-turns.</p>
-              <p class="preds"><span class="ltl-inline"><span class="p">xy</span>(x, y)</span></p>
+              <p class="preds"><span class="preds-label">Predicates</span><span class="ltl-inline"><span class="p">xy</span>(x, y)</span></p>
             </article>
             <article class="env-card">
               <img src="assets/images/env_x2.webp" width="1200" height="1191" loading="lazy" alt="X2DronesEnv: two drones and several target spheres in a 3D volume." />
               <h3>X2DronesEnv</h3>
               <p>Two Skydio X2 quadcopters visit positions in 3D space, including simultaneous targets such as <span class="ltl-inline"><span class="p">pos</span>(<b>x</b><sub>i</sub>) ∧ <span class="p">pos</span>(<b>x</b><sub>j</sub>)</span>.</p>
-              <p class="preds"><span class="ltl-inline"><span class="p">pos</span>(x, y, z)</span></p>
+              <p class="preds"><span class="preds-label">Predicates</span><span class="ltl-inline"><span class="p">pos</span>(x, y, z)</span></p>
             </article>
             <article class="env-card">
               <img src="assets/images/env_franka.webp" width="1200" height="1198" loading="lazy" alt="FrankaCubesEnv: a Franka Panda arm above three coloured cubes, with position and orientation targets." />
               <h3>FrankaCubesEnv</h3>
               <p>A Franka Panda arm picks and places coloured cubes, with conjunctions such as <span class="ltl-inline"><span class="p">has</span><sub>i</sub> ∧ <span class="p">pos</span><sub>j</sub> ∧ <span class="p">rot</span><sub>k</sub></span>.</p>
-              <p class="preds"><span class="ltl-inline"><span class="p">has</span>(r, g, b)</span> · <span class="ltl-inline"><span class="p">pos</span>(x, y, z)</span> · <span class="ltl-inline"><span class="p">rot</span>(φ, θ, ζ)</span></p>
+              <p class="preds"><span class="preds-label">Predicates</span><span class="ltl-inline"><span class="p">has</span>(r, g, b)</span> · <span class="ltl-inline"><span class="p">pos</span>(x, y, z)</span> · <span class="ltl-inline"><span class="p">rot</span>(φ, θ, ζ)</span></p>
             </article>
             <article class="env-card">
               <img src="assets/images/env_fallout.webp" width="932" height="932" loading="lazy" alt="FalloutWorld: a grid with a red radiation field and three numbered locations." />
               <h3>FalloutWorld</h3>
               <p>A grid agent travels between cells within a dense radiation field, avoiding or seeking radiation above a threshold.</p>
-              <p class="preds"><span class="ltl-inline"><span class="p">loc</span>(x, y)</span> · <span class="ltl-inline"><span class="p">rad</span>(η)</span></p>
+              <p class="preds"><span class="preds-label">Predicates</span><span class="ltl-inline"><span class="p">loc</span>(x, y)</span> · <span class="ltl-inline"><span class="p">rad</span>(η)</span></p>
             </article>
           </div>
         </div>
@@ -302,6 +302,7 @@
           <div class="section-divider" aria-hidden="true"><span></span></div>
           <h2 id="rollouts-title">Rollouts</h2>
           <p class="lead narrow">Single episodes of trained Plato + P<sup>2</sup>BRS policies with the StructLTL backbone. Green marks the current reach target, red the current avoid target, and grey an inactive target. Infinite-horizon tasks are cut at a fixed time.</p>
+          <p class="callout narrow"><strong>One policy per environment, zero-shot.</strong> Every clip in a tab comes from the same trained policy. During training it only sees randomly sampled reach-avoid sequences, never these LTL specifications, so each task below is new to it.</p>
 
           <div class="tabs" role="tablist" aria-label="Environment">
             <button type="button" role="tab" id="tab-go1" aria-controls="panel-go1" aria-selected="true">Go1RGBZoneEnv</button>
