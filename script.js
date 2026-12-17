@@ -32,20 +32,103 @@ if ("IntersectionObserver" in window) {
     { threshold: 0.35 },
   );
   for (const video of autoplayVideos) {
-    if (!reducedMotion.matches) video.removeAttribute("controls");
-    else video.setAttribute("controls", "");
+    if (!reducedMotion.matches) {
+      video.removeAttribute("controls");
+      addControls(video);
+    } else video.setAttribute("controls", "");
     video.addEventListener("click", () => {
-      if (video.hasAttribute("controls")) return;
-      if (video.paused) {
-        delete video.dataset.userPaused;
-        video.play().catch(() => {});
-      } else {
-        video.dataset.userPaused = "1";
-        video.pause();
-      }
+      if (!video.hasAttribute("controls")) toggle(video);
     });
     observer.observe(video);
   }
+}
+
+function toggle(video) {
+  if (video.paused) {
+    delete video.dataset.userPaused;
+    video.play().catch(() => {});
+  } else {
+    video.dataset.userPaused = "1";
+    video.pause();
+  }
+}
+
+// Control bar (play/pause and a scrubber) and a pause symbol over a paused clip.
+function addControls(video) {
+  const frame = video.closest(".video-frame");
+  frame.classList.add("has-controls", "is-paused");
+  frame.insertAdjacentHTML(
+    "beforeend",
+    `<span class="vpaused" aria-hidden="true"></span>
+     <div class="vctl">
+       <button type="button" class="vbtn" aria-label="Play"><span class="vicon" aria-hidden="true"></span></button>
+       <input type="range" class="vscrub" min="0" max="1000" step="1" value="0" aria-label="Seek" />
+     </div>`,
+  );
+  // The clip's meta line ("Finite · real time") splits: the horizon tags the formula, the speed
+  // sits at the right of the bar.
+  const figure = video.closest("figure");
+  const meta = figure?.querySelector(".meta");
+  if (meta) {
+    const [horizon, ...speed] = meta.textContent.split(" · ");
+    const ltl = figure.querySelector(".ltl");
+    if (ltl) {
+      ltl.insertAdjacentHTML("afterbegin", `<span class="horizon">${horizon.toLowerCase()} horizon</span>`);
+    }
+    if (speed.length) {
+      const note = document.createElement("span");
+      note.className = "vmeta";
+      note.textContent = speed.join(" · ");
+      frame.querySelector(".vctl").append(note);
+    }
+    meta.remove();
+  }
+  const button = frame.querySelector(".vbtn");
+  const scrub = frame.querySelector(".vscrub");
+  let dragging = false;
+  let resume = false;
+
+  const showProgress = () => {
+    const p = video.duration ? video.currentTime / video.duration : 0;
+    if (!dragging) scrub.value = Math.round(p * 1000);
+    scrub.style.setProperty("--p", `${(scrub.value / 10).toFixed(1)}%`);
+  };
+  const showState = () => {
+    frame.classList.toggle("is-paused", video.paused);
+    button.setAttribute("aria-label", video.paused ? "Play" : "Pause");
+  };
+  const seek = () => {
+    if (!video.duration) return;
+    video.currentTime = (scrub.value / 1000) * video.duration;
+    showProgress();
+  };
+
+  button.addEventListener("click", () => toggle(video));
+  ["play", "pause"].forEach((ev) => video.addEventListener(ev, showState));
+  ["timeupdate", "seeked", "loadedmetadata"].forEach((ev) => video.addEventListener(ev, showProgress));
+  if ("requestVideoFrameCallback" in HTMLVideoElement.prototype) {
+    const onFrame = () => {
+      showProgress();
+      video.requestVideoFrameCallback(onFrame);
+    };
+    video.requestVideoFrameCallback(onFrame);
+  }
+  scrub.addEventListener("pointerdown", () => {
+    dragging = true;
+    resume = !video.paused;
+    if (video.readyState === 0) video.load();
+    video.pause();
+  });
+  scrub.addEventListener("input", seek);
+  scrub.addEventListener("change", () => {
+    seek();
+    dragging = false;
+    if (resume) video.play().catch(() => {});
+    resume = false;
+  });
+  scrub.addEventListener("keydown", () => {
+    if (video.readyState === 0) video.load();
+  });
 }
 
 // Rollout tabs (WAI-ARIA tabs pattern with arrow-key navigation).
@@ -203,6 +286,19 @@ function initTrack(el) {
       svg.style.width = `${w}px`;
       svg.setAttribute("role", "img");
       svg.setAttribute("aria-label", "Limit-deterministic Büchi automaton of the specification");
+      // An accepting edge gets a second, dashed copy of its line for when it is also on the path.
+      for (const e of data.edges) {
+        if (!e.acc) continue;
+        const line = svg.querySelector(`#${id}-${e.id} path`);
+        const dash = line?.cloneNode();
+        if (!dash) continue;
+        dash.classList.add("dash");
+        line.after(dash);
+      }
+      const showPath = (ids) => {
+        svg.querySelectorAll(".edge.onseq").forEach((e) => e.classList.remove("onseq"));
+        for (const e of ids) svg.querySelector(`#${id}-${e}`)?.classList.add("onseq");
+      };
       const seqWrap = el.querySelector(".seq-wrap");
       const box = el.querySelector(".ldba");
       const accCount = el.querySelector(".acc-count");
@@ -233,10 +329,16 @@ function initTrack(el) {
             }
           }
         }
-        if (seq !== last.seq) seqWrap.innerHTML = sequenceHtml(data.seqs[seq], data.finite);
+        if (seq !== last.seq) {
+          seqWrap.innerHTML = sequenceHtml(data.seqs[seq], data.finite);
+          showPath(data.seqs[seq].path);
+          if (last.seq !== null && f > last.frame && f - last.frame <= 4) {
+            seqWrap.querySelector(".tr-step.current, .tr-done")?.classList.add("pulse");
+          }
+        }
         if (accCount) {
           accCount.hidden = data.acc[f] === 0;
-          accCount.innerHTML = `<span class="accmark" aria-hidden="true">●</span> accepting transitions taken: ${data.acc[f]}`;
+          accCount.innerHTML = `<span class="key key-acc" aria-hidden="true"></span>accepting transitions taken: ${data.acc[f]}`;
         }
         last = { frame: f, state, seq };
       };
