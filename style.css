@@ -318,6 +318,7 @@ h3 { color: var(--ink); }
 .jump-button .icon { width: 20px; height: 20px; color: var(--gold); animation: nudge 1.8s ease-in-out infinite; }
 .jump-button:hover { text-decoration: none; background: var(--gold); color: var(--navy); }
 .jump-button:hover .icon { color: var(--navy); }
+.jump-up .icon { animation: none; }
 @keyframes nudge { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
 .instruction {
   margin: 0 0 10px;
