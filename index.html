@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0e1a33" />
+    <meta name="description" content="PlatoLTL scales LTL-guided multi-task reinforcement learning to parameterized tasks in high-dimensional robotics environments. Accepted for ICLR 2027." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="PlatoLTL: Scaling LTL-Guided Multi-Task RL" />
+    <meta property="og:description" content="Parameterized predicate embeddings and potential-based reward shaping for LTL-guided multi-task RL. Accepted for ICLR 2027." />
+    <meta property="og:image" content="https://platoltl.github.io/assets/images/social.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>PlatoLTL: Scaling LTL-Guided Multi-Task RL</title>
+    <link rel="icon" type="image/png" href="assets/images/favicon.png" />
+    <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
+    <link rel="preload" href="assets/fonts/noto-sans-regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/noto-sans-bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css?v=11" />
+    <script src="script.js?v=7" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="icon-paper" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5" /></symbol>
+      <symbol id="icon-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16" /></symbol>
+      <symbol id="icon-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8" /></symbol>
+      <symbol id="icon-quote" viewBox="0 0 24 24"><path d="M7 7h4v4c0 3-1.5 5-4 6M15 7h4v4c0 3-1.5 5-4 6" /></symbol>
+      <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></symbol>
+    </svg>
+
+    <header class="project-header" id="top">
+      <div class="content">
+        <img class="logo" src="assets/images/logo.webp" width="160" height="160" alt="PlatoLTL logo" />
+        <h1 id="project-title"><span class="name">PlatoLTL</span><span class="subtitle">Scaling LTL-Guided Multi-Task RL</span></h1>
+        <p class="authors">
+          <span><a href="https://jacquescloete.github.io/">Jacques Cloete</a><sup>1</sup></span>
+          <span><a href="https://mathiasj33.github.io/">Mathias Jackermeier</a><sup>2</sup></span>
+          <span><a href="https://ihavoutis.github.io/">Ioannis Havoutis</a><sup>1</sup></span>
+          <span><a href="https://www.cs.ox.ac.uk/people/alessandro.abate/">Alessandro Abate</a><sup>2</sup></span>
+        </p>
+        <p class="affiliations"><span><sup>1</sup> Oxford Robotics Institute</span><span><sup>2</sup> Department of Computer Science</span></p>
+        <p class="university">University of Oxford</p>
+        <p class="venue">Accepted for ICLR 2027</p>
+        <nav class="project-links" aria-label="Project links">
+          <a href="https://arxiv.org/pdf/2601.22891" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-paper" /></svg>Paper</a>
+          <a href="https://github.com/platoltl/platoltl" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-code" /></svg>Code</a>
+          <a href="https://github.com/platoltl/platoltl/releases/tag/v1.0.0" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-box" /></svg>Models</a>
+          <a href="#citation"><svg class="icon" aria-hidden="true"><use href="#icon-quote" /></svg>BibTeX</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="teaser-section" aria-label="Teaser">
+        <div class="content">
+          <p class="tldr"><strong>TL;DR</strong> PlatoLTL elevates LTL-guided multi-task RL to achieve strong performance in high-dimensional environments with parameterized specifications by learning parameter-aware predicate embeddings and using coarse domain knowledge to guide exploration.</p>
+          <figure class="teaser">
+            <div class="video-frame teaser-frame">
+              <video class="autoplay" controls muted loop playsinline preload="metadata" width="860" height="1080" poster="assets/video/franka_custom_ep106.webp" aria-label="A Franka arm touches position 1, picks up the yellow cube, then carries it back and forth between positions 2 and 3 while keeping it away from positions 0 and 1.">
+                <source src="assets/video/franka_custom_ep106.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>
+              <p class="instruction teaser-instruction">“Cycle indefinitely between positions 2 and 3 while holding the yellow cube, but go to positions 0 or 1 before picking it up, and never take the yellow cube to positions 0 or 1.”</p>
+              <p class="ltl"><span class="t">G</span><span class="t">F</span>(<span class="p">has</span>(<i class="sw" style="--c:#f3d23a"></i>) ∧ <span class="p">pos</span>(<b>x</b><sub>2</sub>)) ∧ <span class="t">G</span><span class="t">F</span>(<span class="p">has</span>(<i class="sw" style="--c:#f3d23a"></i>) ∧ <span class="p">pos</span>(<b>x</b><sub>3</sub>)) ∧ (¬<span class="p">has</span>(<i class="sw" style="--c:#f3d23a"></i>) <span class="t">U</span> (<span class="p">pos</span>(<b>x</b><sub>0</sub>) ∨ <span class="p">pos</span>(<b>x</b><sub>1</sub>))) ∧ <span class="t">G</span>¬(<span class="p">has</span>(<i class="sw" style="--c:#f3d23a"></i>) ∧ (<span class="p">pos</span>(<b>x</b><sub>0</sub>) ∨ <span class="p">pos</span>(<b>x</b><sub>1</sub>)))</p>
+              <div class="track" data-track="franka_custom"></div>
+              <p class="note">A single PlatoLTL policy in FrankaCubesEnv, shown in real time. The specification is converted into a limit-deterministic Büchi automaton (LDBA), from which depth-first search extracts reach-avoid sequences of subgoals; the policy is conditioned on the sequence for the current automaton state. In the video, green marks the current reach target and red the current avoid target.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section" id="abstract" aria-labelledby="abstract-title">
+        <div class="content narrow">
+          <div class="section-divider" aria-hidden="true"><span></span></div>
+          <h2 id="abstract-title">Abstract</h2>
+          <p class="justify">Linear temporal logic (LTL) has emerged as a powerful formalism for specifying structured, temporally extended tasks in multi-task reinforcement learning (RL). However, while existing approaches in LTL-guided multi-task RL demonstrate success in simple environments, they suffer from challenges in representation learning and exploration efficiency when applied to high-dimensional environments with parameterized specifications. We present PlatoLTL, which elevates state-of-the-art methods to address both challenges. We model atomic propositions as instances of atomic predicates and inject task parameters directly into the goal embedding to enable efficient generalization. We also leverage simple priors on closeness to predicate satisfaction to enable and accelerate learning of complex tasks without biasing the optimal policy. We validate our approach on challenging environments including robotic manipulation and two-drone navigation.</p>
+        </div>
+      </section>
+
+      <section class="section" id="overview" aria-labelledby="overview-title">
+        <div class="content">
+          <div class="section-divider" aria-hidden="true"><span></span></div>
+          <h2 id="overview-title">Overview</h2>
+          <div class="narrow">
+            <p class="justify">LTL tasks are built from atomic propositions. In robotics these are naturally <em>parameterized</em>: an arm may need to pick up a cube of a given colour, move it to position <b>x</b>, or rotate its gripper to orientation θ. Existing LTL-guided multi-task methods, which we call <em>backbones</em>, must either discretize the parameter space, which scales poorly with resolution and dimension, or append parameters to the observation, which forces the policy to learn complex associations between goal and state. Their sparse rewards also give no indication of where the next subgoal lies. PlatoLTL (<strong>P</strong>arameterized <strong>l</strong>ogic <strong>a</strong>rchitecture for <strong>t</strong>emporal <strong>o</strong>bjectives in <strong>LTL</strong>) is a backbone-agnostic framework that addresses both challenges with two complementary components.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="method" aria-labelledby="method-title">
+        <div class="content">
+          <div class="section-divider" aria-hidden="true"><span></span></div>
+          <h2 id="method-title">Method</h2>
+
+          <div class="method-block">
+            <h3><span class="step">1</span><span>Plato embedding module</span></h3>
+            <div class="narrow">
+              <p class="justify">Every proposition is modelled as an instance <span class="ltl-inline"><span class="p">f</span>(<b>x</b><sub>f</sub>)</span> of an atomic predicate <span class="ltl-inline"><span class="p">f</span></span> with fixed parameters. Instead of learning one embedding per proposition, the Plato embedding module learns a small MLP for each predicate that maps its parameters to an embedding. This injects the parameters directly into the goal representation, so the policy learns a low-dimensional geometry for each predicate and generalizes across parameter values. The added parameter cost grows linearly and mildly in the number of predicates.</p>
+            </div>
+            <div class="predicate-row">
+              <figure>
+                <img src="assets/figures/pred_has_red.webp" width="800" height="760" loading="lazy" alt="The Franka gripper holding a red cube." />
+                <figcaption><span class="ltl-inline"><span class="p">has</span>(<i class="sw" style="--c:#d63a2f"></i>)</span><br /><span class="muted">holding a cube of colour (r, g, b)</span></figcaption>
+              </figure>
+              <figure>
+                <img src="assets/figures/pred_pos_0.webp" width="800" height="760" loading="lazy" alt="A target sphere marking a grasp-centre position." />
+                <figcaption><span class="ltl-inline"><span class="p">pos</span>(<b>x</b><sub>0</sub>)</span><br /><span class="muted">grasp centre at position (x, y, z)</span></figcaption>
+              </figure>
+              <figure>
+                <img src="assets/figures/pred_rot_0.webp" width="800" height="760" loading="lazy" alt="A target disc marking a gripper orientation." />
+                <figcaption><span class="ltl-inline"><span class="p">rot</span>(θ<sub>0</sub>)</span><br /><span class="muted">gripper at orientation (φ, θ, ζ)</span></figcaption>
+              </figure>
+            </div>
+            <div class="narrow">
+              <p class="justify"><strong>Learned embedding geometry.</strong> We sample 1024 instances of each FrankaCubesEnv predicate and run a principal component analysis on their learned embeddings, colouring each instance by its normalized parameters as an RGB value. Plato + P<sup>2</sup>BRS learns a smooth, low-dimensional shape for each predicate, cleanly separated from the others. Discretize, which learns one embedding per bin, gives overlapping, non-smooth distributions that span the 32-dimensional embedding space.</p>
+            </div>
+            <div class="pca-row">
+              <figure>
+                <button type="button" class="figure-button figure-card" data-figure="assets/figures/pca_all_discretize.webp" data-title="Proposition embeddings: Discretize" aria-label="Enlarge the Discretize PCA">
+                  <img src="assets/figures/pca_all_discretize.webp" width="1065" height="1034" loading="lazy" alt="Combined PCA of Discretize embeddings: pos, rot and has instances form one overlapping cloud with no colour structure." />
+                </button>
+                <figcaption class="method-label">Discretize</figcaption>
+              </figure>
+              <figure>
+                <button type="button" class="figure-button figure-card" data-figure="assets/figures/pca_all_plato_p2brs.webp" data-title="Proposition embeddings: Plato + P<sup>2</sup>BRS" aria-label="Enlarge the Plato + P<sup>2</sup>BRS PCA">
+                  <img src="assets/figures/pca_all_plato_p2brs.webp" width="1065" height="1034" loading="lazy" alt="Combined PCA of Plato with P2BRS embeddings: pos, rot and has form three separate, smoothly coloured shapes." />
+                </button>
+                <figcaption class="method-label">Plato + P<sup>2</sup>BRS</figcaption>
+              </figure>
+            </div>
+            <details class="more-figures narrow">
+              <summary>Per-predicate PCAs and explained variance</summary>
+              <p class="justify">The participation ratio (PR) measures the effective dimensionality of each predicate's embeddings. Plato + P<sup>2</sup>BRS gives PRs of 2.6 for <span class="ltl-inline"><span class="p">pos</span></span> and 2.5 for <span class="ltl-inline"><span class="p">has</span></span>, roughly 3D shapes matching their three input parameters, and 4.8 for <span class="ltl-inline"><span class="p">rot</span></span>. Discretize gives 29.1–30.1 for every predicate.</p>
+              <figure>
+                <button type="button" class="figure-button figure-card" data-figure="assets/figures/pca_pred_discretize.webp" data-title="Per-predicate PCAs: Discretize" aria-label="Enlarge the per-predicate PCAs for Discretize">
+                  <img src="assets/figures/pca_pred_discretize.webp" width="3815" height="1046" loading="lazy" alt="Per-predicate PCAs for Discretize: each predicate fills a noisy ball; participation ratios 30.1, 29.1 and 30.1." />
+                </button>
+                <figcaption class="method-label">Discretize</figcaption>
+              </figure>
+              <figure>
+                <button type="button" class="figure-button figure-card" data-figure="assets/figures/pca_pred_plato_p2brs.webp" data-title="Per-predicate PCAs: Plato + P<sup>2</sup>BRS" aria-label="Enlarge the per-predicate PCAs for Plato + P<sup>2</sup>BRS">
+                  <img src="assets/figures/pca_pred_plato_p2brs.webp" width="3815" height="1046" loading="lazy" alt="Per-predicate PCAs for Plato with P2BRS: smooth low-dimensional shapes; participation ratios 2.6 for pos, 4.8 for rot and 2.5 for has." />
+                </button>
+                <figcaption class="method-label">Plato + P<sup>2</sup>BRS</figcaption>
+              </figure>
+            </details>
+          </div>
+
+          <div class="method-block">
+            <h3><span class="step">2</span><span>Plato potential-based reward shaping (P<sup>2</sup>BRS)</span></h3>
+            <div class="narrow">
+              <p class="justify">Each predicate is given a <em>robustness metric</em>: a coarse prior on how close the agent is to satisfying it, such as the distance from the gripper to a cube. Only its sign must agree with the predicate's truth value, so the metric need not be accurate. Each metric is bounded to [−1, 1] by ρ = g / (κg̃ + |g|), where the scale κg̃ is calibrated online as training progresses: broad guidance while the agent is far from satisfaction, sharper guidance as it gets closer.</p>
+            </div>
+            <div class="predicate-row fields-row">
+              <figure>
+                <img src="assets/figures/field_has.webp" width="1523" height="1467" loading="lazy" alt="Green shading on the table rising towards the red cube, with concentric iso-lines around it." />
+                <figcaption><span class="ltl-inline">ρ<sub><span class="p">has</span></sub>(<i class="sw" style="--c:#d63a2f"></i>)</span><br /><span class="muted">distance from the grasp centre to the nearest red cube</span></figcaption>
+              </figure>
+              <figure>
+                <img src="assets/figures/field_pos.webp" width="1523" height="1467" loading="lazy" alt="Green shading on the table rising towards target sphere 0, with concentric iso-lines below it." />
+                <figcaption><span class="ltl-inline">ρ<sub><span class="p">pos</span></sub>(<b>x</b><sub>0</sub>)</span><br /><span class="muted">signed distance to the target sphere</span></figcaption>
+              </figure>
+              <figure>
+                <img src="assets/figures/field_rot.webp" width="800" height="760" loading="lazy" alt="Close-up of an orientation compass around the gripper, with iso-lines rising towards target orientation 0." />
+                <figcaption><span class="ltl-inline">ρ<sub><span class="p">rot</span></sub>(θ<sub>0</sub>)</span><br /><span class="muted">geodesic angle to the target orientation</span></figcaption>
+              </figure>
+            </div>
+            <p class="row-note narrow">Bounded robustness metrics for the three FrankaCubesEnv predicates, with iso-lines every 0.1. Deeper green is closer to satisfaction.</p>
+            <div class="narrow">
+              <p class="justify">The metrics are composed into a robustness for the Boolean formula of each subgoal. Along a reach-avoid sequence extracted from the automaton, the potential rises towards the current reach formula and falls towards the current avoid formula. Because the shaping is potential-based and bounded, it guides exploration without changing the optimal policy.</p>
+            </div>
+
+            <div class="stepper" id="sequence-stepper">
+              <div class="stepper-media">
+                <img id="subgoal-image" src="assets/figures/subgoal_0.webp" width="1523" height="1580" loading="lazy" alt="" />
+              </div>
+              <div class="stepper-panel">
+                <p class="stepper-label">Potential along a reach-avoid sequence</p>
+                <ol class="subgoal-list" role="tablist" aria-label="Subgoals">
+                  <li><button type="button" role="tab" aria-selected="true" data-src="assets/figures/subgoal_0.webp" data-alt="Subgoal 1: the arm moves to position 0 at orientation 0; the cubes and position 2 are shaded red.">
+                    <span class="idx">1</span>
+                    <span class="ra"><span class="reach">Reach</span> <span class="ltl-inline"><span class="p">pos</span>(<b>x</b><sub>0</sub>) ∧ <span class="p">rot</span>(θ<sub>0</sub>)</span></span>
+                    <span class="ra"><span class="avoid">Avoid</span> <span class="ltl-inline"><span class="p">has</span>(<i class="sw" style="--c:#d63a2f"></i>) ∨ <span class="p">has</span>(<i class="sw" style="--c:#2f62d6"></i>) ∨ <span class="p">pos</span>(<b>x</b><sub>2</sub>)</span></span>
+                  </button></li>
+                  <li><button type="button" role="tab" aria-selected="false" data-src="assets/figures/subgoal_1.webp" data-alt="Subgoal 2: the arm grasps the red cube at orientation 1; positions 1 and 2 and the blue cube are shaded red.">
+                    <span class="idx">2</span>
+                    <span class="ra"><span class="reach">Reach</span> <span class="ltl-inline"><span class="p">has</span>(<i class="sw" style="--c:#d63a2f"></i>) ∧ <span class="p">rot</span>(θ<sub>1</sub>)</span></span>
+                    <span class="ra"><span class="avoid">Avoid</span> <span class="ltl-inline"><span class="p">has</span>(<i class="sw" style="--c:#2f62d6"></i>) ∨ <span class="p">pos</span>(<b>x</b><sub>1</sub>) ∨ <span class="p">pos</span>(<b>x</b><sub>2</sub>)</span></span>
+                  </button></li>
+                  <li><button type="button" role="tab" aria-selected="false" data-src="assets/figures/subgoal_2.webp" data-alt="Subgoal 3: holding the red cube, the arm carries it to position 1; the floor is shaded green.">
+                    <span class="idx">3</span>
+                    <span class="ra"><span class="reach">Reach</span> <span class="ltl-inline"><span class="p">has</span>(<i class="sw" style="--c:#d63a2f"></i>) ∧ <span class="p">pos</span>(<b>x</b><sub>1</sub>)</span></span>
+                    <span class="ra"><span class="avoid">Avoid</span> <span class="ltl-inline"><span class="p">has</span>(<i class="sw" style="--c:#2f62d6"></i>) ∨ <span class="p">pos</span>(<b>x</b><sub>2</sub>) ∨ <span class="p">pos</span>(<b>x</b><sub>3</sub>)</span></span>
+                  </button></li>
+                  <li><button type="button" role="tab" aria-selected="false" data-src="assets/figures/subgoal_3.webp" data-alt="Subgoal 4: the arm reaches for the blue cube while positions 2 and 3 are shaded red.">
+                    <span class="idx">4</span>
+                    <span class="ra"><span class="reach">Reach</span> <span class="ltl-inline"><span class="p">has</span>(<i class="sw" style="--c:#2f62d6"></i>)</span></span>
+                    <span class="ra"><span class="avoid">Avoid</span> <span class="ltl-inline"><span class="p">pos</span>(<b>x</b><sub>2</sub>) ∨ <span class="p">pos</span>(<b>x</b><sub>3</sub>)</span></span>
+                  </button></li>
+                </ol>
+                <p class="stepper-note">Green contours rise towards the reach formula; red contours mark the avoid formula. The orange arc is the policy's path through the subgoal.</p>
+              </div>
+            </div>
+
+            <div class="narrow">
+              <p class="justify"><strong>Persistence gating.</strong> Taking the minimum over a conjunction's literals ignores orderings imposed by the dynamics: for <span class="ltl-inline"><span class="p">has</span>(<i class="sw" style="--c:#d63a2f"></i>) ∧ <span class="p">pos</span>(<b>x</b><sub>0</sub>)</span> it would guide the gripper to a point between the cube and the target, leaving the grasp to chance. Predicates whose satisfaction carries over while the agent works on the rest, such as holding a cube, are annotated as <em>persistent</em>. A gated clause is a two-stage subgoal: first satisfy the persistent literals, then the rest while maintaining them.</p>
+            </div>
+            <div class="gating-row">
+              <figure>
+                <img src="assets/figures/gated_pick.webp" width="1523" height="1600" loading="lazy" alt="Before the grasp, the potential is concentrated around the red cube." />
+                <figcaption><span class="stage">Stage 1</span> Guidance tracks only <span class="ltl-inline"><span class="p">has</span>(<i class="sw" style="--c:#d63a2f"></i>)</span>, drawing the gripper to the cube.</figcaption>
+              </figure>
+              <figure>
+                <img src="assets/figures/gated_grasped.webp" width="1523" height="1600" loading="lazy" alt="Once the cube is grasped, the whole floor turns green and the potential centres on position 0." />
+                <figcaption><span class="stage">Stage 2</span> Once grasped, every state scores above stage 1, and guidance moves to <span class="ltl-inline"><span class="p">pos</span>(<b>x</b><sub>0</sub>)</span>.</figcaption>
+              </figure>
+              <figure>
+                <img src="assets/figures/gated_satisfied.webp" width="1523" height="1600" loading="lazy" alt="The arm holds the red cube at position 0." />
+                <figcaption><span class="stage">Satisfied</span> The cube is carried to <b>x</b><sub>0</sub> and the clause holds.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="environments" aria-labelledby="environments-title">
+        <div class="content">
+          <div class="section-divider" aria-hidden="true"><span></span></div>
+          <h2 id="environments-title">Environments</h2>
+          <p class="lead narrow">We introduce a suite of high-dimensional, predicate-based robotics environments that support complex specifications, from quadruped and two-drone navigation to manipulation.</p>
+          <div class="env-grid">
+            <article class="env-card">
+              <img src="assets/images/env_go1.webp" width="1200" height="980" loading="lazy" alt="Go1RGBZoneEnv: a Unitree Go1 in an arena of coloured zones." />
+              <h3>Go1RGBZoneEnv</h3>
+              <p>A Unitree Go1 quadruped navigates between coloured zones, sensed through a colour LiDAR, by commanding a pre-trained locomotion controller.</p>
+              <p class="preds"><span class="ltl-inline"><span class="p">at</span>(r, g, b)</span></p>
+            </article>
+            <article class="env-card">
+              <img src="assets/images/env_ant.webp" width="1200" height="715" loading="lazy" alt="XYAntMazeEnv: a quadruped ant in a large maze." />
+              <h3>XYAntMazeEnv</h3>
+              <p>A MuJoCo Ant navigates between coordinates in a large maze with non-convex obstacles such as U-turns.</p>
+              <p class="preds"><span class="ltl-inline"><span class="p">xy</span>(x, y)</span></p>
+            </article>
+            <article class="env-card">
+              <img src="assets/images/env_x2.webp" width="1200" height="1191" loading="lazy" alt="X2DronesEnv: two drones and several target spheres in a 3D volume." />
+              <h3>X2DronesEnv</h3>
+              <p>Two Skydio X2 quadcopters visit positions in 3D space, including simultaneous targets such as <span class="ltl-inline"><span class="p">pos</span>(<b>x</b><sub>i</sub>) ∧ <span class="p">pos</span>(<b>x</b><sub>j</sub>)</span>.</p>
+              <p class="preds"><span class="ltl-inline"><span class="p">pos</span>(x, y, z)</span></p>
+            </article>
+            <article class="env-card">
+              <img src="assets/images/env_franka.webp" width="1200" height="1198" loading="lazy" alt="FrankaCubesEnv: a Franka Panda arm above three coloured cubes, with position and orientation targets." />
+              <h3>FrankaCubesEnv</h3>
+              <p>A Franka Panda arm picks and places coloured cubes, with conjunctions such as <span class="ltl-inline"><span class="p">has</span><sub>i</sub> ∧ <span class="p">pos</span><sub>j</sub> ∧ <span class="p">rot</span><sub>k</sub></span>.</p>
+              <p class="preds"><span class="ltl-inline"><span class="p">has</span>(r, g, b)</span> · <span class="ltl-inline"><span class="p">pos</span>(x, y, z)</span> · <span class="ltl-inline"><span class="p">rot</span>(φ, θ, ζ)</span></p>
+            </article>
+            <article class="env-card">
+              <img src="assets/images/env_fallout.webp" width="932" height="932" loading="lazy" alt="FalloutWorld: a grid with a red radiation field and three numbered locations." />
+              <h3>FalloutWorld</h3>
+              <p>A grid agent travels between cells within a dense radiation field, avoiding or seeking radiation above a threshold.</p>
+              <p class="preds"><span class="ltl-inline"><span class="p">loc</span>(x, y)</span> · <span class="ltl-inline"><span class="p">rad</span>(η)</span></p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="results" aria-labelledby="results-title">
+        <div class="content">
+          <div class="section-divider" aria-hidden="true"><span></span></div>
+          <h2 id="results-title">Results</h2>
+          <div class="stats" role="list">
+            <div class="stat" role="listitem"><span class="value">75.7–97.1%</span><span class="label">success in FrankaCubesEnv with P<sup>2</sup>BRS, up from near zero without it</span></div>
+            <div class="stat" role="listitem"><span class="value">84.4–96.2%</span><span class="label">success in X2DronesEnv with P<sup>2</sup>BRS, while unguided Plato is still far from convergence</span></div>
+            <div class="stat" role="listitem"><span class="value">94.9–99.7%</span><span class="label">success in Go1RGBZoneEnv with Plato embeddings, ahead of every baseline</span></div>
+          </div>
+          <figure class="wide-figure">
+            <button type="button" class="figure-button figure-card" data-figure="assets/figures/main_curves.svg" data-title="Evaluation curves during training" aria-label="Enlarge the evaluation curves">
+              <img src="assets/figures/main_curves.svg" width="882" height="284" loading="lazy" alt="Success rate and average episode length against environment interactions for five environments. Plato and Plato with P2BRS lead in every environment; in FrankaCubesEnv only Plato with P2BRS learns, reaching about 0.9 success." />
+            </button>
+            <figcaption>Evaluation curves during training for finite-horizon specifications, averaged over 10 seeds with 95% bootstrap confidence intervals. All methods use the StructLTL backbone. <em>Discretize</em> bins parameters into discrete propositions, <em>Concatenate</em> appends them to the observation, and <em>SIAMS</em> modulates the state embedding with them.</figcaption>
+          </figure>
+          <div class="narrow">
+            <p class="justify">The Plato embedding module learns quickly where the baselines must associate goal and parameters through the state embedding, or learn hundreds to thousands of bins from scratch. P<sup>2</sup>BRS is essential where the learning signal is extremely sparse: in X2DronesEnv both drones must enter specific regions of a large 3D space at once, and in FrankaCubesEnv the arm must pick up the right cube and bring it to a specific position and orientation.</p>
+          </div>
+
+          <div class="split">
+            <figure>
+              <button type="button" class="figure-button figure-card" data-figure="assets/figures/ant_timeline.svg" data-title="XYAntMazeEnv: 8-step sequential reach" aria-label="Enlarge the AntMaze trajectory">
+                <img src="assets/figures/ant_timeline.svg" width="1763" height="1005" loading="lazy" alt="A top-down maze with the ant's path coloured from purple to yellow as it visits goals 0, 1, 2, 5, 3, 4, 0 and 2 in turn, including a U-turn near the start." />
+              </button>
+            </figure>
+            <div>
+              <h3>Navigating non-convex obstacles</h3>
+              <p class="justify">P<sup>2</sup>BRS also accelerates learning in XYAntMazeEnv, converging to 67.5–96.8% success against 20.5–94.2% for unshaped Plato. The policy shown here completes an 8-step sequential reach and negotiates the U-turn near its start, even though the only prior is Euclidean distance. Greedily reducing that distance would trap the agent in corners. P<sup>2</sup>BRS uses the prior only as a shaping potential, so its dead ends are never optimal, and the critic learns a correction where the prior misleads.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="rollouts" aria-labelledby="rollouts-title">
+        <div class="content">
+          <div class="section-divider" aria-hidden="true"><span></span></div>
+          <h2 id="rollouts-title">Rollouts</h2>
+          <p class="lead narrow">Single episodes of trained Plato + P<sup>2</sup>BRS policies with the StructLTL backbone. Green marks the current reach target, red the current avoid target, and grey an inactive target. Infinite-horizon tasks are cut at a fixed time.</p>
+
+          <div class="tabs" role="tablist" aria-label="Environment">
+            <button type="button" role="tab" id="tab-go1" aria-controls="panel-go1" aria-selected="true">Go1RGBZoneEnv</button>
+            <button type="button" role="tab" id="tab-ant" aria-controls="panel-ant" aria-selected="false" tabindex="-1">XYAntMazeEnv</button>
+            <button type="button" role="tab" id="tab-x2" aria-controls="panel-x2" aria-selected="false" tabindex="-1">X2DronesEnv</button>
+            <button type="button" role="tab" id="tab-franka" aria-controls="panel-franka" aria-selected="false" tabindex="-1">FrankaCubesEnv</button>
+            <button type="button" role="tab" id="tab-fallout" aria-controls="panel-fallout" aria-selected="false" tabindex="-1">FalloutWorld</button>
+          </div>
+
+          <div class="tab-panel" role="tabpanel" id="panel-go1" aria-labelledby="tab-go1">
+            <div class="rollout-grid">
+              <figure class="rollout">
+                <div class="video-frame"><video class="autoplay" controls muted loop playsinline preload="none" width="1324" height="1080" poster="assets/video/go1_example_ep47.webp" aria-label="The Go1 visits a green zone, then a purple zone, then stays in an orange zone."><source src="assets/video/go1_example_ep47.mp4" type="video/mp4" /></video></div>
+                <figcaption>
+                  <p class="instruction">“Visit a green zone and then a purple zone, and eventually stay in an orange zone forever.”</p>
+                  <p class="ltl"><span class="t">F</span><span class="t">G</span> <span class="p">at</span>(<i class="sw round" style="--c:#e8933a"></i>) ∧ <span class="t">F</span>(<span class="p">at</span>(<i class="sw round" style="--c:#3fbf4f"></i>) ∧ <span class="t">F</span> <span class="p">at</span>(<i class="sw round" style="--c:#8a3fd1"></i>))</p>
+                  <p class="meta">Infinite · real time</p>
+                  <div class="track" data-track="go1_example"></div>
+                </figcaption>
+              </figure>
+              <figure class="rollout">
+                <div class="video-frame"><video class="autoplay" controls muted loop playsinline preload="none" width="1324" height="1080" poster="assets/video/go1_finite0_ep06.webp" aria-label="The Go1 visits a black zone, then a magenta zone, then a blue zone without touching light green."><source src="assets/video/go1_finite0_ep06.mp4" type="video/mp4" /></video></div>
+                <figcaption>
+                  <p class="instruction">“Go to a magenta zone, and from there reach a blue zone without touching light green. Also visit a black zone at some point.”</p>
+                  <p class="ltl"><span class="t">F</span>(<span class="p">at</span>(<i class="sw round" style="--c:#d63fb4"></i>) ∧ (¬<span class="p">at</span>(<i class="sw round" style="--c:#9be39b"></i>) <span class="t">U</span> <span class="p">at</span>(<i class="sw round" style="--c:#2f62d6"></i>))) ∧ <span class="t">F</span> <span class="p">at</span>(<i class="sw round" style="--c:#222"></i>)</p>
+                  <p class="meta">Finite · real time</p>
+                  <div class="track" data-track="go1_finite0"></div>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="tab-panel" role="tabpanel" id="panel-ant" aria-labelledby="tab-ant">
+            <div class="rollout-grid single">
+              <figure class="rollout">
+                <div class="video-frame"><video class="autoplay" controls muted loop playsinline preload="none" width="1812" height="1080" poster="assets/video/ant_example_ep00.webp" aria-label="The ant visits eight goals in order through the maze."><source src="assets/video/ant_example_ep00.mp4" type="video/mp4" /></video></div>
+                <figcaption>
+                  <p class="instruction">“Visit goals 0, 1, 2, 5, 3, 4, 0 and 2, in that order.”</p>
+                  <p class="ltl"><span class="t">F</span>(<span class="p">xy</span><sub>0</sub> ∧ <span class="t">F</span>(<span class="p">xy</span><sub>1</sub> ∧ <span class="t">F</span>(<span class="p">xy</span><sub>2</sub> ∧ <span class="t">F</span>(<span class="p">xy</span><sub>5</sub> ∧ <span class="t">F</span>(<span class="p">xy</span><sub>3</sub> ∧ <span class="t">F</span>(<span class="p">xy</span><sub>4</sub> ∧ <span class="t">F</span>(<span class="p">xy</span><sub>0</sub> ∧ <span class="t">F</span> <span class="p">xy</span><sub>2</sub>)))))))</p>
+                  <p class="meta">Finite · 6× real time</p>
+                  <div class="track" data-track="ant_example"></div>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="tab-panel" role="tabpanel" id="panel-x2" aria-labelledby="tab-x2">
+            <div class="rollout-grid">
+              <figure class="rollout">
+                <div class="video-frame"><video class="autoplay" controls muted loop playsinline preload="none" width="1076" height="1080" poster="assets/video/x2_example_ep72.webp" aria-label="Two drones occupy target spheres in sequence, including two at once."><source src="assets/video/x2_example_ep72.mp4" type="video/mp4" /></video></div>
+                <figcaption>
+                  <p class="instruction">“Reach position 0. Then occupy positions 1 and 2 at the same time, then positions 2 and 3. Finally, occupy positions 3 and 4 together, without entering positions 0 or 1 on the way.”</p>
+                  <p class="ltl"><span class="t">F</span>(<span class="p">pos</span><sub>0</sub> ∧ <span class="t">F</span>((<span class="p">pos</span><sub>1</sub> ∧ <span class="p">pos</span><sub>2</sub>) ∧ <span class="t">F</span>((<span class="p">pos</span><sub>2</sub> ∧ <span class="p">pos</span><sub>3</sub>) ∧ (¬(<span class="p">pos</span><sub>0</sub> ∨ <span class="p">pos</span><sub>1</sub>) <span class="t">U</span> (<span class="p">pos</span><sub>3</sub> ∧ <span class="p">pos</span><sub>4</sub>)))))</p>
+                  <p class="meta">Finite · real time</p>
+                  <div class="track" data-track="x2_example"></div>
+                </figcaption>
+              </figure>
+              <figure class="rollout">
+                <div class="video-frame"><video class="autoplay" controls muted loop playsinline preload="none" width="1076" height="1080" poster="assets/video/x2_infinite1_ep08.webp" aria-label="Two drones repeatedly occupy targets 0 and 1 together and target 2, never entering targets 3 or 4."><source src="assets/video/x2_infinite1_ep08.mp4" type="video/mp4" /></video></div>
+                <figcaption>
+                  <p class="instruction">“Keep occupying positions 0 and 1 together, keep returning to position 2, and never enter positions 3 or 4.”</p>
+                  <p class="ltl"><span class="t">G</span><span class="t">F</span>(<span class="p">pos</span><sub>0</sub> ∧ <span class="p">pos</span><sub>1</sub>) ∧ <span class="t">G</span><span class="t">F</span> <span class="p">pos</span><sub>2</sub> ∧ <span class="t">G</span>¬(<span class="p">pos</span><sub>3</sub> ∨ <span class="p">pos</span><sub>4</sub>)</p>
+                  <p class="meta">Infinite · real time</p>
+                  <div class="track" data-track="x2_infinite1"></div>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="tab-panel" role="tabpanel" id="panel-franka" aria-labelledby="tab-franka">
+            <div class="rollout-grid">
+              <figure class="rollout">
+                <div class="video-frame"><video class="autoplay" controls muted loop playsinline preload="none" width="832" height="1080" poster="assets/video/franka_example_ep777.webp" aria-label="The arm places the green cube in sphere 1, then the pale green cube in sphere 0."><source src="assets/video/franka_example_ep777.mp4" type="video/mp4" /></video></div>
+                <figcaption>
+                  <p class="instruction">“Put the sage cube down at position 0 and the green cube down at position 1, in either order.”</p>
+                  <p class="ltl"><span class="t">F</span>((<span class="p">has</span>(<i class="sw" style="--c:#b9c9a3"></i>) ∧ <span class="p">pos</span>(<b>x</b><sub>0</sub>)) ∧ (<span class="p">pos</span>(<b>x</b><sub>0</sub>) <span class="t">U</span> (¬<span class="p">has</span>(<i class="sw" style="--c:#b9c9a3"></i>) ∧ <span class="p">pos</span>(<b>x</b><sub>0</sub>)))) ∧ <span class="t">F</span>((<span class="p">has</span>(<i class="sw" style="--c:#2fa84f"></i>) ∧ <span class="p">pos</span>(<b>x</b><sub>1</sub>)) ∧ (<span class="p">pos</span>(<b>x</b><sub>1</sub>) <span class="t">U</span> (¬<span class="p">has</span>(<i class="sw" style="--c:#2fa84f"></i>) ∧ <span class="p">pos</span>(<b>x</b><sub>1</sub>))))</p>
+                  <p class="meta">Finite · real time</p>
+                  <div class="track" data-track="franka_example"></div>
+                </figcaption>
+              </figure>
+              <figure class="rollout">
+                <div class="video-frame"><video class="autoplay" controls muted loop playsinline preload="none" width="864" height="1080" poster="assets/video/franka_custom_regrasp_ep01.webp" aria-label="The first grasp misses the yellow cube; the gripper reopens, grasps it, and cycles between positions 2 and 3."><source src="assets/video/franka_custom_regrasp_ep01.mp4" type="video/mp4" /></video></div>
+                <figcaption>
+                  <p class="instruction">“Cycle indefinitely between positions 2 and 3 while holding the yellow cube, but go to positions 0 or 1 before picking it up, and never take the yellow cube to positions 0 or 1.”</p>
+                  <p class="ltl"><span class="t">G</span><span class="t">F</span>(<span class="p">has</span>(<i class="sw" style="--c:#f3d23a"></i>) ∧ <span class="p">pos</span>(<b>x</b><sub>2</sub>)) ∧ <span class="t">G</span><span class="t">F</span>(<span class="p">has</span>(<i class="sw" style="--c:#f3d23a"></i>) ∧ <span class="p">pos</span>(<b>x</b><sub>3</sub>)) ∧ (¬<span class="p">has</span>(<i class="sw" style="--c:#f3d23a"></i>) <span class="t">U</span> (<span class="p">pos</span>(<b>x</b><sub>0</sub>) ∨ <span class="p">pos</span>(<b>x</b><sub>1</sub>))) ∧ <span class="t">G</span>¬(<span class="p">has</span>(<i class="sw" style="--c:#f3d23a"></i>) ∧ (<span class="p">pos</span>(<b>x</b><sub>0</sub>) ∨ <span class="p">pos</span>(<b>x</b><sub>1</sub>)))</p>
+                  <p class="meta">Infinite · real time</p>
+                  <div class="track" data-track="franka_custom_regrasp"></div>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="tab-panel" role="tabpanel" id="panel-fallout" aria-labelledby="tab-fallout">
+            <div class="rollout-grid">
+              <figure class="rollout">
+                <div class="video-frame"><video class="autoplay" controls muted loop playsinline preload="none" width="1080" height="1080" poster="assets/video/fallout_example_ep59.webp" aria-label="The agent patrols three locations while staying out of high radiation."><source src="assets/video/fallout_example_ep59.mp4" type="video/mp4" /></video></div>
+                <figcaption>
+                  <p class="instruction">“Patrol locations 0, 1 and 2 forever, without ever entering radiation above the threshold.”</p>
+                  <p class="ltl"><span class="t">G</span><span class="t">F</span> <span class="p">loc</span><sub>0</sub> ∧ <span class="t">G</span><span class="t">F</span> <span class="p">loc</span><sub>1</sub> ∧ <span class="t">G</span><span class="t">F</span> <span class="p">loc</span><sub>2</sub> ∧ <span class="t">G</span>¬<span class="p">rad</span><sub>0</sub></p>
+                  <p class="meta">Infinite</p>
+                  <div class="track" data-track="fallout_example"></div>
+                </figcaption>
+              </figure>
+              <figure class="rollout">
+                <div class="video-frame"><video class="autoplay" controls muted loop playsinline preload="none" width="1080" height="1080" poster="assets/video/fallout_finite1_ep02.webp" aria-label="The agent reaches location 0 and then location 2, staying out of radiation."><source src="assets/video/fallout_finite1_ep02.mp4" type="video/mp4" /></video></div>
+                <figcaption>
+                  <p class="instruction">“Reach location 0 or 1, then location 2, staying out of radiation the whole way.”</p>
+                  <p class="ltl">¬<span class="p">rad</span><sub>0</sub> <span class="t">U</span> ((<span class="p">loc</span><sub>0</sub> ∨ <span class="p">loc</span><sub>1</sub>) ∧ (¬<span class="p">rad</span><sub>0</sub> <span class="t">U</span> (<span class="p">loc</span><sub>2</sub> ∧ ¬<span class="p">rad</span><sub>0</sub>)))</p>
+                  <p class="meta">Finite</p>
+                  <div class="track" data-track="fallout_finite1"></div>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+          <p class="legend narrow"><span class="t">F</span> eventually · <span class="t">G</span> always · <span class="t">U</span> until · ¬ not · ∧ and · ∨ or. Subscripts index the predicate instances of a specification. Beside each clip, the reach-avoid sequence the policy is following, its current subgoal outlined, and the LDBA with its current state highlighted, <span class="accmark">●</span> marking accepting transitions and a double circle a satisfied specification; self-loops and the rejecting sink are not drawn.</p>
+        </div>
+      </section>
+
+      <section class="section citation-section" id="citation" aria-labelledby="citation-title">
+        <div class="content citation-content">
+          <div class="section-divider" aria-hidden="true"><span></span></div>
+          <h2 id="citation-title">BibTeX</h2>
+          <div class="citation-panel">
+            <button type="button" id="copy-citation" class="copy-button" hidden><svg class="icon" aria-hidden="true"><use href="#icon-copy" /></svg><span>Copy</span></button>
+            <pre tabindex="0" aria-label="BibTeX citation"><code id="bibtex">@article{cloete_platoltl_2026,
+  title   = {{PlatoLTL}: {Scaling} {LTL}-{Guided} {Multi}-{Task} {RL}},
+  journal = {arXiv:2601.22891},
+  author  = {Cloete, Jacques and Jackermeier, Mathias and Havoutis, Ioannis and Abate, Alessandro},
+  year    = {2026},
+}</code></pre>
+            <p id="copy-status" class="sr-only" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="content narrow">
+        <p>This work was supported by the EPSRC Centre for Doctoral Training in Autonomous Intelligent Machines and Systems [EP/S024050/1].</p>
+      </div>
+    </footer>
+
+    <dialog id="figure-dialog" aria-labelledby="figure-dialog-title">
+      <div class="dialog-toolbar">
+        <h2 id="figure-dialog-title">Figure</h2>
+        <button type="button" id="close-figure" class="close-button" aria-label="Close enlarged figure">Close <span aria-hidden="true">×</span></button>
+      </div>
+      <img src="assets/figures/main_curves.svg" id="dialog-image" alt="" />
+    </dialog>
+  </body>
+</html>
